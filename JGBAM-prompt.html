@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060d1f">
+<title>BULLION — Trading Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:   #060d1f;
+  --navy2:  #0a1428;
+  --navy3:  #0f1d3a;
+  --navy4:  #162448;
+  --line:   #1e3060;
+  --line2:  #2a4080;
+  --gold:   #f5c200;
+  --gold2:  #ffd740;
+  --gold3:  #ffe780;
+  --blue:   #4db8ff;
+  --blue2:  #80ccff;
+  --white:  #ffffff;
+  --white2: #e8f0ff;
+  --white3: #b0c0e0;
+  --muted:  #6080b0;
+  --dim:    #2a3a60;
+  --green:  #00e676;
+  --green2: #69ffa8;
+  --red:    #ff3d3d;
+  --amber:  #ffb300;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  min-height: 100%; background: var(--navy);
+  color: var(--white); font-family: 'Inter', sans-serif;
+  overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(77,184,255,0.1) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 35% at 0% 100%, rgba(245,194,0,0.07) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 100% 60%, rgba(0,230,118,0.04) 0%, transparent 50%);
+}
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(77,184,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(77,184,255,0.025) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+#app { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* HEADER */
+header {
+  padding: calc(var(--safe-top) + 14px) 20px 14px;
+  background: rgba(6,13,31,0.96); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark { display: none; }
+.brand-name { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 3px; color: var(--gold2); line-height: 1; }
+.brand-sub  { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: var(--white2); letter-spacing: 2px; margin-top: 3px; }
+.session-wrap { text-align: center; }
+.sess-name {
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: var(--white); letter-spacing: 1px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.sdot { width: 7px; height: 7px; border-radius: 50%; animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+
+
+
+#clock  { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; color: var(--white2); letter-spacing: 2px; margin-top: 3px; }
+
+/* MAIN */
+main { flex: 1; padding: 22px 16px calc(var(--safe-bot) + 24px); display: flex; flex-direction: column; gap: 16px; }
+
+/* SECTION TAG */
+.stag {
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
+  color: var(--white2); letter-spacing: 3px;
+  display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+}
+.stag::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* CARDS */
+.card {
+  background: var(--navy3); border: 1px solid var(--line);
+  border-radius: 18px; padding: 22px 20px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+}
+
+/* HOW IT WORKS */
+.steps { display: flex; flex-direction: column; gap: 14px; }
+.step-item { display: flex; align-items: flex-start; gap: 16px; }
+.step-num {
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(245,194,0,0.1); border: 1.5px solid rgba(245,194,0,0.35);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--gold2);
+}
+.step-txt { font-size: 16px; font-weight: 500; color: var(--white); line-height: 1.6; padding-top: 8px; }
+.step-txt b { color: var(--gold2); font-weight: 600; }
+
+/* RISK INPUTS */
+.risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rf label {
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700;
+  color: var(--white2); letter-spacing: 2px; display: block; margin-bottom: 8px;
+}
+.rf input {
+  width: 100%; padding: 14px 16px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: var(--navy2);
+  color: var(--white); font-family: 'JetBrains Mono', monospace;
+  font-size: 18px; font-weight: 600; outline: none; transition: border-color 0.2s;
+}
+.rf input:focus { border-color: var(--gold); }
+.rf input::placeholder { color: var(--dim); }
+
+/* SIGNAL BUTTONS */
+.btn-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.signal-btn {
+  width: 100%; padding: 26px 24px; border-radius: 16px; border: none;
+  cursor: pointer; position: relative; overflow: hidden;
+  font-family: 'Bebas Neue', sans-serif; letter-spacing: 3px;
+  transition: all 0.25s; display: flex; align-items: center; gap: 16px;
+}
+.signal-btn::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transform: translateX(-100%); transition: transform 0.8s ease;
+}
+.signal-btn:not(:disabled):hover::after { transform: translateX(100%); }
+.signal-btn:not(:disabled):active { transform: scale(0.985); }
+
+.btn-both {
+  background: linear-gradient(135deg, #d4a030 0%, #806008 50%, #d4a030 100%);
+  background-size: 200%;
+  box-shadow: 0 6px 40px rgba(245,194,0,0.45), inset 0 1px 0 rgba(255,255,255,0.15);
+  color: var(--navy);
+}
+.btn-gold {
+  background: rgba(245,194,0,0.06);
+  border: 2px solid rgba(245,194,0,0.5) !important;
+  color: var(--gold2);
+  box-shadow: 0 4px 30px rgba(245,194,0,0.15);
+}
+.btn-silver {
+  background: rgba(77,184,255,0.06);
+  border: 2px solid rgba(77,184,255,0.5) !important;
+  color: var(--blue2);
+  box-shadow: 0 4px 30px rgba(77,184,255,0.15);
+}
+.btn-icon    { font-size: 34px; flex-shrink: 0; }
+.btn-content { flex: 1; text-align: left; }
+.btn-title   { font-size: 30px; line-height: 1; margin-bottom: 5px; }
+.btn-desc    { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 1px; opacity: 1; font-weight: 700; color: inherit; }
+.btn-arrow   { font-size: 22px; flex-shrink: 0; opacity: 0.5; }
+
+/* OPEN AI STUDIO */
+.studio-btn {
+  width: 100%; padding: 18px 24px; border-radius: 14px;
+  border: 2px solid rgba(77,184,255,0.45);
+  background: rgba(77,184,255,0.08);
+  color: var(--blue2); cursor: pointer;
+  font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  transition: all 0.2s; box-shadow: 0 4px 24px rgba(77,184,255,0.15);
+  text-decoration: none;
+}
+.studio-btn:active { transform: scale(0.98); background: rgba(77,184,255,0.15); }
+
+/* COPIED CARD */
+.copied-card { display: none; }
+.copied-card.show { display: block; animation: slideUp 0.35s ease; }
+@keyframes slideUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+
+.copied-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.copied-label { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--white2); letter-spacing: 2px; }
+.copied-time  { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--gold2); }
+.copied-type  {
+  display: inline-block; padding: 7px 18px; border-radius: 9px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px; margin-bottom: 16px;
+}
+.ctype-both   { background: rgba(0,230,118,0.12);  color: var(--green2); border: 1px solid rgba(0,230,118,0.3); }
+.ctype-gold   { background: rgba(245,194,0,0.12);   color: var(--gold2);  border: 1px solid rgba(245,194,0,0.35); }
+.ctype-silver { background: rgba(77,184,255,0.12);  color: var(--blue2);  border: 1px solid rgba(77,184,255,0.35); }
+
+.next-steps { display: flex; flex-direction: column; gap: 9px; }
+.ns-item {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  background: var(--navy4); border-radius: 13px; border: 1px solid var(--line);
+}
+.ns-num {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(245,194,0,0.1); border: 1px solid rgba(245,194,0,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bebas Neue', sans-serif; font-size: 17px; color: var(--gold2);
+}
+.ns-txt { font-size: 16px; font-weight: 500; color: var(--white); line-height: 1.55; }
+.ns-txt b { color: var(--gold2); font-weight: 600; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: calc(var(--safe-bot) + 28px); left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(10,20,40,0.97); border: 1px solid var(--line2);
+  border-radius: 50px; padding: 14px 28px;
+  font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600;
+  color: var(--white); white-space: nowrap;
+  opacity: 0; transition: all 0.35s cubic-bezier(.4,0,.2,1);
+  pointer-events: none; backdrop-filter: blur(20px); z-index: 999;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.t-both   { border-color: rgba(0,230,118,0.5);  color: var(--green2); }
+.toast.t-gold   { border-color: rgba(245,194,0,0.5);   color: var(--gold2); }
+.toast.t-silver { border-color: rgba(77,184,255,0.5);  color: var(--blue2); }
+
+/* DISCLAIMER */
+.disc {
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: var(--muted);
+  text-align: center; line-height: 1.7; padding: 16px 8px 4px;
+  border-top: 1px solid var(--line);
+}
+
+/* AI GRID */
+.ai-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+}
+.ai-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px; padding: 14px 6px; border-radius: 14px;
+  border: 1.5px solid var(--line); background: var(--navy2);
+  text-decoration: none; transition: all 0.22s; cursor: pointer;
+}
+.ai-btn:active { transform: scale(0.95); }
+.ai-btn-icon { font-size: 22px; line-height: 1; }
+.ai-btn-name { font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: 1px; line-height: 1; }
+.ai-btn-sub  { font-family: 'JetBrains Mono', monospace; font-size: 8px; color: var(--muted); letter-spacing: 0.5px; text-align: center; line-height: 1.3; }
+
+.ai-gemini    { border-color: rgba(77,184,255,0.4);  color: var(--blue2); }
+.ai-gemini:active, .ai-gemini:hover    { background: rgba(77,184,255,0.1); box-shadow: 0 4px 20px rgba(77,184,255,0.2); }
+
+.ai-chatgpt   { border-color: rgba(0,230,118,0.4);   color: var(--green2); }
+.ai-chatgpt:active, .ai-chatgpt:hover  { background: rgba(0,230,118,0.1); box-shadow: 0 4px 20px rgba(0,230,118,0.2); }
+
+.ai-claude    { border-color: rgba(255,160,60,0.4);  color: #ffb060; }
+.ai-claude:active, .ai-claude:hover    { background: rgba(255,160,60,0.1); box-shadow: 0 4px 20px rgba(255,160,60,0.2); }
+
+.ai-grok      { border-color: rgba(200,200,220,0.3); color: var(--white2); }
+.ai-grok:active, .ai-grok:hover        { background: rgba(200,200,220,0.08); box-shadow: 0 4px 20px rgba(200,200,220,0.1); }
+
+.ai-perplexity{ border-color: rgba(120,160,255,0.4); color: #a0c0ff; }
+.ai-perplexity:active, .ai-perplexity:hover { background: rgba(120,160,255,0.1); box-shadow: 0 4px 20px rgba(120,160,255,0.2); }
+
+/* SESSIONS ROW */
+.sessions-row {
+  display: flex; gap: 6px; align-items: center; justify-content: center;
+}
+.sess-pill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 20px;
+  border: 1px solid var(--line); background: var(--navy2);
+  transition: all 0.5s;
+}
+.sess-pill.live {
+  border-color: rgba(0,230,118,0.4); background: rgba(0,230,118,0.08);
+}
+.sess-pill.live .sess-pill-name { color: var(--green2); }
+.sess-pill-name {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  font-weight: 700; color: var(--white2); letter-spacing: 1.5px;
+  transition: color 0.5s;
+}
+.sdot { width: 7px; height: 7px; border-radius: 50%; transition: background 0.5s, box-shadow 0.5s; }
+.dot-live   { background: var(--green); box-shadow: 0 0 8px var(--green); animation: blink 2s ease-in-out infinite; }
+.dot-closed { background: var(--muted); animation: none; }
+
+/* Gold glow pulse on buttons */
+@keyframes goldPulse {
+  0%,100% { box-shadow: 0 6px 40px rgba(245,194,0,0.45), inset 0 1px 0 rgba(255,255,255,0.15); }
+  50%      { box-shadow: 0 6px 55px rgba(245,194,0,0.7),  inset 0 1px 0 rgba(255,255,255,0.2); }
+}
+.btn-both { animation: goldPulse 3s ease-in-out infinite; }
+.btn-gold:hover  { box-shadow: 0 4px 40px rgba(245,194,0,0.35) !important; border-color: rgba(245,194,0,0.8) !important; }
+.btn-silver:hover{ box-shadow: 0 4px 40px rgba(77,184,255,0.35) !important; border-color: rgba(77,184,255,0.8) !important; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="brand">
+      <svg width="36" height="28" viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g2a" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe566"/>
+      <stop offset="40%" stop-color="#ffd740"/>
+      <stop offset="100%" stop-color="#9a7000"/>
+    </linearGradient>
+    <linearGradient id="g2b" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e8b830"/>
+      <stop offset="100%" stop-color="#8a6000"/>
+    </linearGradient>
+    <linearGradient id="g2c" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c89818"/>
+      <stop offset="100%" stop-color="#705000"/>
+    </linearGradient>
+  </defs>
+  <rect x="18" y="36" width="52" height="16" rx="3" fill="url(#g2c)"/>
+  <rect x="12" y="24" width="52" height="16" rx="3" fill="url(#g2b)"/>
+  <rect x="6"  y="12" width="52" height="16" rx="3" fill="url(#g2a)"/>
+  <rect x="8"  y="13" width="22" height="5" rx="2" fill="white" opacity="0.2"/>
+  <rect x="6"  y="12" width="52" height="16" rx="3" fill="none" stroke="#8a6800" stroke-width="0.8"/>
+  <rect x="12" y="24" width="52" height="16" rx="3" fill="none" stroke="#7a5800" stroke-width="0.8"/>
+  <rect x="18" y="36" width="52" height="16" rx="3" fill="none" stroke="#6a4800" stroke-width="0.8"/>
+</svg>
+      <div>
+        <div class="brand-name">JGBAM HOLDINGS LLC</div>
+        <div class="brand-sub">PRECIOUS METALS TRADING TERMINAL</div>
+      </div>
+      <svg width="36" height="28" viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gfR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe070"/>
+      <stop offset="30%" stop-color="#ffd030"/>
+      <stop offset="70%" stop-color="#c89000"/>
+      <stop offset="100%" stop-color="#9a6800"/>
+    </linearGradient>
+    <linearGradient id="gtR" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a07000"/>
+      <stop offset="50%" stop-color="#e8c030"/>
+      <stop offset="100%" stop-color="#8a5800"/>
+    </linearGradient>
+    <linearGradient id="gsR" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b07800"/>
+      <stop offset="100%" stop-color="#6a4400"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="18" width="60" height="34" rx="6" fill="url(#gfR)"/>
+  <path d="M6 18 L66 18 L72 10 L12 10 Z" fill="url(#gtR)"/>
+  <path d="M66 18 L72 10 L72 42 L66 50 Z" fill="url(#gsR)"/>
+  <rect x="9" y="20" width="24" height="10" rx="3" fill="white" opacity="0.22"/>
+  <rect x="10" y="22" width="52" height="26" rx="4" fill="none" stroke="#9a7000" stroke-width="0.8" opacity="0.6"/>
+  <text x="36" y="38" text-anchor="middle" font-family="Georgia,serif" font-size="9" font-weight="bold" fill="#8a6000" opacity="0.7">Au 999</text>
+  <rect x="6" y="18" width="60" height="34" rx="6" fill="none" stroke="#8a6000" stroke-width="0.8"/>
+  <path d="M6 18 L66 18 L72 10 L12 10 Z" fill="none" stroke="#6a4800" stroke-width="0.8"/>
+</svg>
+    </div>
+    
+    
+    <div class="session-wrap">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:5px">
+      <div id="clock" style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;color:var(--white2);letter-spacing:2px">—</div>
+      <div id="datedisp" style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--white);letter-spacing:1.5px;border-left:1px solid var(--line2);padding-left:10px">—</div>
+    </div>
+      <div class="sessions-row" id="sessionsRow">
+        <div class="sess-pill" id="sess-asia">
+          <span class="sdot dot-cl" id="dot-asia"></span>
+          <span class="sess-pill-name">ASIA</span>
+        </div>
+        <div class="sess-pill" id="sess-london">
+          <span class="sdot dot-cl" id="dot-london"></span>
+          <span class="sess-pill-name">LONDON</span>
+        </div>
+        <div class="sess-pill" id="sess-ny">
+          <span class="sdot dot-cl" id="dot-ny"></span>
+          <span class="sess-pill-name">NEW YORK</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- HOW IT WORKS -->
+    <div class="card">
+      <div class="stag" style="cursor:pointer;user-select:none" onclick="toggleHow()" id="how-toggle">
+        HOW IT WORKS <span id="how-arrow" style="margin-left:auto;font-size:13px;color:var(--muted)">▼</span>
+      </div>
+      <div class="steps" id="how-steps" style="display:none">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-txt">Tap a signal button below — the full <b>analysis prompt</b> copies to your clipboard instantly</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-txt">Tap <b>Open AI Agent</b> — choose any AI below, opens in a new tab</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-txt"><b>Paste</b> and tap Run — get your complete trading signal with live prices, entry, stop, targets, confidence, and position sizing</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE PRICES -->
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:16px 20px 10px">
+        <div class="stag">LIVE PRICES · TRADINGVIEW + CALCULATED DXY</div>
+      </div>
+      <!-- 2x2 GRID -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+
+        <!-- XAU/USD -->
+        <div style="border-right:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;min-height:110px">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:2px;z-index:0;pointer-events:none">LOADING...</div>
+          <iframe style="position:relative;z-index:1;width:100%;height:110px;border:none;display:block"
+            src="https://s.tradingview.com/embed-widget/single-quote/?locale=en#%7B%22symbol%22%3A%22XAUUSD%22%2C%22width%22%3A%22100%25%22%2C%22colorTheme%22%3A%22dark%22%2C%22isTransparent%22%3Atrue%7D"
+            allowtransparency="true"></iframe>
+        </div>
+
+        <!-- XAG/USD -->
+        <div style="border-bottom:1px solid var(--line);position:relative;min-height:110px">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:2px;z-index:0;pointer-events:none">LOADING...</div>
+          <iframe style="position:relative;z-index:1;width:100%;height:110px;border:none;display:block"
+            src="https://s.tradingview.com/embed-widget/single-quote/?locale=en#%7B%22symbol%22%3A%22XAGUSD%22%2C%22width%22%3A%22100%25%22%2C%22colorTheme%22%3A%22dark%22%2C%22isTransparent%22%3Atrue%7D"
+            allowtransparency="true"></iframe>
+        </div>
+
+        <!-- WTI OIL -->
+        <div style="border-right:1px solid var(--line);position:relative;min-height:110px">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:2px;z-index:0;pointer-events:none">LOADING...</div>
+          <iframe style="position:relative;z-index:1;width:100%;height:110px;border:none;display:block"
+            src="https://s.tradingview.com/embed-widget/single-quote/?locale=en#%7B%22symbol%22%3A%22USOIL%22%2C%22width%22%3A%22100%25%22%2C%22colorTheme%22%3A%22dark%22%2C%22isTransparent%22%3Atrue%7D"
+            allowtransparency="true"></iframe>
+        </div>
+
+        <!-- DXY CALCULATED -->
+        <div style="padding:14px 16px;min-height:110px;display:flex;flex-direction:column;justify-content:center" id="dxy-box">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:2px;margin-bottom:6px">DXY · US DOLLAR INDEX</div>
+          <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:5px">
+            <div id="dxy-price" style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--white2);line-height:1">—</div>
+            <div id="dxy-chg" style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700">—</div>
+          </div>
+          <div id="dxy-status" style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px">CALCULATING...</div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ACTION BUTTONS -->
+    <div class="card">
+      <div class="stag">GENERATE SIGNAL PROMPT</div>
+      <div class="btn-grid">
+
+        <button class="signal-btn btn-both" onclick="copyPrompt('both')">
+          <div class="btn-icon">⚡</div>
+          <div class="btn-content">
+            <div class="btn-title">GOLD + SILVER</div>
+            <div class="btn-desc">FULL ANALYSIS · XAU/USD + XAG/USD</div>
+          </div>
+          <div class="btn-arrow">→</div>
+        </button>
+
+        <button class="signal-btn btn-gold" onclick="copyPrompt('gold')">
+          <div class="btn-icon">🥇</div>
+          <div class="btn-content">
+            <div class="btn-title">GOLD ONLY</div>
+            <div class="btn-desc">XAU/USD · COMPLETE SIGNAL</div>
+          </div>
+          <div class="btn-arrow">→</div>
+        </button>
+
+        <button class="signal-btn btn-silver" onclick="copyPrompt('silver')">
+          <div class="btn-icon">🥈</div>
+          <div class="btn-content">
+            <div class="btn-title">SILVER ONLY</div>
+            <div class="btn-desc">XAG/USD · COMPLETE SIGNAL</div>
+          </div>
+          <div class="btn-arrow">→</div>
+        </button>
+
+      </div>
+
+      <div class="stag" style="margin-top:16px">OPEN IN YOUR PREFERRED AI</div>
+      <div class="ai-grid">
+        <a class="ai-btn ai-gemini" href="https://aistudio.google.com/prompts/new_chat" target="_blank">
+          <div class="ai-btn-icon">🔵</div>
+          <div class="ai-btn-name">Gemini</div>
+          <div class="ai-btn-sub">Google AI Studio</div>
+        </a>
+        <a class="ai-btn ai-chatgpt" href="https://chatgpt.com/" target="_blank">
+          <div class="ai-btn-icon">🟢</div>
+          <div class="ai-btn-name">ChatGPT</div>
+          <div class="ai-btn-sub">OpenAI</div>
+        </a>
+        <a class="ai-btn ai-claude" href="https://claude.ai/new" target="_blank">
+          <div class="ai-btn-icon">🟠</div>
+          <div class="ai-btn-name">Claude</div>
+          <div class="ai-btn-sub">Anthropic</div>
+        </a>
+        <a class="ai-btn ai-grok" href="https://grok.com/" target="_blank">
+          <div class="ai-btn-icon">⚫</div>
+          <div class="ai-btn-name">Grok</div>
+          <div class="ai-btn-sub">xAI</div>
+        </a>
+        <a class="ai-btn ai-perplexity" href="https://www.perplexity.ai/" target="_blank">
+          <div class="ai-btn-icon">🔷</div>
+          <div class="ai-btn-name">Perplexity</div>
+          <div class="ai-btn-sub">Live Search</div>
+        </a>
+      </div>
+    </div>
+
+    <!-- COPIED INSTRUCTIONS -->
+    <div class="card copied-card" id="copiedCard">
+      <div class="copied-top">
+        <div class="copied-label">PROMPT READY</div>
+        <div class="copied-time" id="copiedTime">—</div>
+      </div>
+      <div class="copied-type" id="copiedType">—</div>
+      <div class="next-steps">
+        <div class="ns-item">
+          <div class="ns-num">1</div>
+          <div class="ns-txt">✓ Prompt copied to clipboard</div>
+        </div>
+        <div class="ns-item">
+          <div class="ns-num">2</div>
+          <div class="ns-txt">Tap <b>Open Google AI Studio</b> above ↑</div>
+        </div>
+        <div class="ns-item">
+          <div class="ns-num">3</div>
+          <div class="ns-txt"><b>Long press</b> in the text box → tap <b>Paste</b> → tap <b>Run</b></div>
+        </div>
+        <div class="ns-item">
+          <div class="ns-num">4</div>
+          <div class="ns-txt">Read your full signal — <b>BUY/SELL, Entry, Stop, Targets, Position Size, Macro Analysis</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="disc">
+      ⚠ For informational purposes only. Not financial advice.<br>
+      Always apply your own judgment and risk management.
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+// ── DXY CALCULATED FROM CURRENCY BASKET ──
+async function fetchDXY() {
+  const sources = [
+    // Source 1: open.er-api.com — free, CORS-friendly, no key
+    async () => {
+      const res  = await fetch('https://open.er-api.com/v6/latest/USD');
+      const data = await res.json();
+      if (data.result !== 'success') throw new Error('bad response');
+      return data.rates;
+    },
+    // Source 2: frankfurter.app — free, CORS-friendly, no key
+    async () => {
+      const res  = await fetch('https://api.frankfurter.app/latest?from=USD&to=EUR,JPY,GBP,CAD,SEK,CHF');
+      const data = await res.json();
+      if (!data.rates) throw new Error('no rates');
+      return data.rates;
+    }
+  ];
+
+  for (const source of sources) {
+    try {
+      const rates = await source();
+      const EUR = rates.EUR, JPY = rates.JPY, GBP = rates.GBP,
+            CAD = rates.CAD, SEK = rates.SEK, CHF = rates.CHF;
+      if (!EUR || !JPY) throw new Error('missing rates');
+
+      // API gives rates FROM USD (e.g. EUR=0.917 means 0.917 EUR per 1 USD)
+      // Convert to the pairs the ICE formula needs:
+      const EURUSD = 1/EUR;   // e.g. 1.091
+      const USDJPY = JPY;     // e.g. 149
+      const GBPUSD = 1/GBP;   // e.g. 1.271
+      const USDCAD = CAD;     // e.g. 1.35
+      const USDSEK = SEK;     // e.g. 10.5
+      const USDCHF = CHF;     // e.g. 0.90
+
+      // Official ICE DXY formula
+      const dxy = (50.14348112
+        * Math.pow(EURUSD, -0.576)
+        * Math.pow(USDJPY,  0.136)
+        * Math.pow(GBPUSD, -0.119)
+        * Math.pow(USDCAD,  0.091)
+        * Math.pow(USDSEK,  0.042)
+        * Math.pow(USDCHF,  0.036)
+      );
+
+      const price = dxy.toFixed(2);
+      document.getElementById('dxy-price').textContent = price;
+      document.getElementById('dxy-chg').textContent   = '~ EST.';
+      document.getElementById('dxy-chg').style.color   = 'var(--muted)';
+      document.getElementById('dxy-status').textContent =
+        'CALC. FROM FX BASKET · ' + new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+
+      // Color the price: above 103 = strong dollar (red for gold), below 100 = weak (green for gold)
+      const priceEl = document.getElementById('dxy-price');
+      priceEl.style.color = dxy > 103 ? 'var(--red)' : dxy < 100 ? 'var(--green)' : 'var(--white2)';
+      return;
+    } catch(e) { continue; }
+  }
+  document.getElementById('dxy-status').textContent = 'UNAVAILABLE';
+}
+fetchDXY();
+setInterval(fetchDXY, 120000); // refresh every 2 min
+
+
+
+// ── COLLAPSIBLE HOW IT WORKS ──
+function toggleHow() {
+  const steps = document.getElementById('how-steps');
+  const arrow = document.getElementById('how-arrow');
+  const open  = steps.style.display !== 'none';
+  steps.style.display = open ? 'none' : 'flex';
+  arrow.textContent   = open ? '▼' : '▲';
+}
+
+// ── CLOCK & SESSIONS ──
+function updateClock() {
+  const now = new Date();
+  const utc = now.getUTCHours() * 60 + now.getUTCMinutes();
+
+  // Session open/close times in UTC minutes
+  const sessions = {
+    asia:   { open: 23*60, close: 8*60,     wrap: true  }, // 23:00 - 08:00 UTC (wraps midnight)
+    london: { open: 7*60,  close: 16*60+30, wrap: false }, // 07:00 - 16:30 UTC
+    ny:     { open: 13*60+30, close: 22*60, wrap: false }  // 13:30 - 22:00 UTC
+  };
+
+  function isOpen(s) {
+    if (s.wrap) return utc >= s.open || utc < s.close;
+    return utc >= s.open && utc < s.close;
+  }
+
+  const asiaOpen   = isOpen(sessions.asia);
+  const londonOpen = isOpen(sessions.london);
+  const nyOpen     = isOpen(sessions.ny);
+
+  // Update each session pill
+  const update = (id, dotId, open) => {
+    const pill = document.getElementById(id);
+    const dot  = document.getElementById(dotId);
+    if (open) {
+      pill.classList.add('live');
+      dot.className = 'sdot dot-live';
+    } else {
+      pill.classList.remove('live');
+      dot.className = 'sdot dot-closed';
+    }
+  };
+  update('sess-asia',   'dot-asia',   asiaOpen);
+  update('sess-london', 'dot-london', londonOpen);
+  update('sess-ny',     'dot-ny',     nyOpen);
+
+  // Clock
+  const hh=String(now.getHours()).padStart(2,'0');
+  const mm=String(now.getMinutes()).padStart(2,'0');
+  const ss=String(now.getSeconds()).padStart(2,'0');
+  const h12 = now.getHours() % 12 || 12;
+  const ampm = now.getHours() >= 12 ? 'PM' : 'AM';
+  const hh12 = String(h12).padStart(2,'0');
+  document.getElementById('clock').textContent=`${hh12}:${mm}:${ss} ${ampm}`;
+  const dateStr = now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('datedisp').textContent = dateStr.toUpperCase();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// ── BUILD PROMPT ──
+function buildPrompt(scope) {
+  const acc   = 10000;
+  const risk  = 1;
+  const dRisk = (acc*risk/100).toFixed(0);
+  const today = new Date().toLocaleDateString('en-US',{
+    weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'
+  });
+  const scopeTxt = scope==='gold'?'Gold (XAU/USD) only':scope==='silver'?'Silver (XAG/USD) only':'both Gold (XAU/USD) and Silver (XAG/USD)';
+
+  return `You are a senior macro precious metals trader with 20+ years of experience. Today is ${today}.
+
+Analyze ${scopeTxt} and produce a complete, structured trading signal.
+
+MY RISK SETTINGS:
+- Account size: $${acc.toLocaleString()}
+- Risk per trade: ${risk}%
+- Max dollar risk per trade: $${dRisk}
+
+STEP 1 — Search the web for LIVE current data (search Google right now):
+• Gold spot XAU/USD — price and % change today
+• Silver spot XAG/USD — price and % change today
+• Gold/Silver ratio
+• US Dollar Index (DXY) — price and % change
+• US 10-Year Treasury Yield
+• US 10-Year TIPS Real Yield (real yield)
+• VIX (CBOE Volatility Index)
+• S&P 500 — current level and recent trend
+• WTI Crude Oil price
+• GLD ETF recent flow trend (tonnes inflows or outflows)
+• Federal Reserve balance sheet recent trend
+• NY Fed Reverse Repo Facility usage trend
+• US Treasury General Account (TGA) balance trend
+
+STEP 2 — Macro Compass Score (0 to 5):
+Score +1 for each condition that is BULLISH for gold:
+1. DXY is weak or falling
+2. TIPS real yield is falling
+3. Oil is rising (signals rising inflation expectations)
+4. Risk-off environment: SPX falling OR VIX above 20
+5. Markets pricing more Fed easing than before
+
+STEP 3 — Liquidity Score (0 to 4):
+Score +1 for each:
+- Fed balance sheet is expanding
+- Reverse Repo facility usage is declining
+- TGA balance is declining (liquidity entering markets)
+
+STEP 4 — GLD ETF Flows:
+Recent inflows = bullish confirmation
+Recent outflows = bearish pressure
+
+STEP 5 — H4 Technical Structure:
+- Identify current trend: bullish / bearish / ranging
+- Identify nearest key support and resistance levels
+- Entry zone: within 0.5% of current live price
+- Stop loss: placed beyond nearest structural level, minimum 1.5x recent H4 ATR
+- Target 1 (TP1): 1.5 to 2x risk — state what structural level this represents
+- Target 2 (TP2): 3 to 4x risk — state what structural level this represents
+- Calculate Risk-to-Reward ratio
+
+STEP 6 — Silver Industrial Demand (STRONG / MODERATE / WEAK):
+Evaluate: copper price trend, China manufacturing PMI, EV/solar/AI demand signals
+
+STEP 7 — Weighted Confidence Score (0 to 100%):
+- Macro Compass: 30%
+- Real yields and policy expectations: 20%
+- Technical structure: 25%
+- Liquidity cycle: 15%
+- ETF flows: 5%
+- Industrial demand (silver only): 5%
+HARD RULE: If Compass score is 2 or below AND Liquidity score is 1 or below, cap confidence at 55% maximum.
+
+STEP 8 — Position Sizing (calculate using my risk settings):
+- If confidence is below 60%, reduce position size proportionally
+- Calculate: dollar risk, position value, dollar reward at TP1, units to trade
+
+NOW PRESENT YOUR SIGNAL IN THIS EXACT FORMAT:
+
+════════════════════════════════════════
+LIVE MARKET DATA — ${today}
+════════════════════════════════════════
+Gold (XAU/USD):     $[price]  ([% change])
+Silver (XAG/USD):   $[price]  ([% change])
+Gold/Silver Ratio:  [ratio]
+DXY:                [level]   ([% change])
+10Y Yield:          [%]
+TIPS Real Yield:    [%]
+VIX:                [level]
+S&P 500:            [level]   ([trend])
+WTI Crude:          $[price]
+GLD ETF Flows:      [trend]
+Fed Balance Sheet:  [trend]
+Reverse Repo:       [trend]
+TGA:                [trend]
+
+════════════════════════════════════════
+MACRO COMPASS: [X]/5  |  LIQUIDITY: [X]/4
+════════════════════════════════════════
+[Brief explanation of each score — what is driving the compass reading]
+
+GLD ETF Flows: [inflows / outflows / neutral — what this means]
+
+════════════════════════════════════════
+[METAL] SIGNAL
+════════════════════════════════════════
+VERDICT:      ⚡ [BUY / SELL / WAIT]
+GRADE:        [A / B+ / B / C]
+CONFIDENCE:   [X%]  — [HIGH / MODERATE / CAUTIOUS / WEAK]
+RISK-REWARD:  1:[X]
+
+ENTRY ZONE:   $[price range]
+              ([why this zone — what structure defines it])
+
+STOP LOSS:    $[price]
+              ([why this level — what structure it is beyond])
+
+TARGET 1:     $[price]
+              ([what level or structure this represents — partial profits here])
+
+TARGET 2:     $[price]
+              ([what level or structure this represents — full target])
+
+POSITION SIZING:
+• Adjusted risk %:    [X]%  (reduced from ${risk}% due to confidence level, or full ${risk}% if high conviction)
+• Dollar at risk:     $[X]
+• Position value:     $[X]
+• Reward at TP1:      $[X]
+
+EXECUTION:
+[Exactly when and how to enter — what confirmation to wait for]
+
+KEY LEVEL WATCH:
+[The single most critical price level to monitor right now]
+
+PRIMARY RISK:
+[The single biggest macro or technical threat to this trade]
+
+INVALIDATION:
+[Exact price level or event that cancels this signal entirely]
+
+BULL CASE:
+[2 specific conditions — macro or technical — that accelerate price to TP2]
+
+BEAR CASE:
+[2 specific conditions that would trigger the stop loss]
+
+════════════════════════════════════════
+MACRO NARRATIVE
+════════════════════════════════════════
+[4 to 5 sentences explaining the current macro environment for metals traders. Cover: what the dollar and yields are doing, what the risk environment looks like, what liquidity conditions mean for gold and silver, and any key upcoming events or risks to watch.]
+
+════════════════════════════════════════
+⚡ QUICK SUMMARY — 3 LINES
+════════════════════════════════════════
+1. [Metal] → [BUY/SELL/WAIT] at $[live price] — [one sentence: the single strongest reason for this signal right now]
+2. Enter $[zone] · Stop $[level] · TP1 $[target1] → TP2 $[target2] · R:R [ratio]
+3. Confidence [X%] — Watch: [the ONE most critical risk or price level that could change everything]`;
+}
+
+// ── COPY PROMPT ──
+function copyPrompt(scope) {
+  const prompt = buildPrompt(scope);
+  const doSuccess = () => {
+    // Toast
+    const labels = {both:'⚡ Prompt Copied — XAU + XAG', gold:'🥇 Prompt Copied — Gold', silver:'🥈 Prompt Copied — Silver'};
+    const tcls   = {both:'t-both', gold:'t-gold', silver:'t-silver'};
+    const toast  = document.getElementById('toast');
+    toast.textContent = labels[scope];
+    toast.className   = 'toast show ' + tcls[scope];
+    setTimeout(() => { toast.className = 'toast'; }, 3000);
+
+    // Instructions card
+    const typeLbl  = {both:'XAU + XAG SIGNAL', gold:'GOLD SIGNAL', silver:'SILVER SIGNAL'};
+    const typeCls  = {both:'ctype-both', gold:'ctype-gold', silver:'ctype-silver'};
+    document.getElementById('copiedType').textContent = typeLbl[scope];
+    document.getElementById('copiedType').className   = 'copied-type ' + typeCls[scope];
+    document.getElementById('copiedTime').textContent = new Date().toLocaleTimeString();
+    const card = document.getElementById('copiedCard');
+    card.classList.add('show');
+    setTimeout(() => card.scrollIntoView({behavior:'smooth', block:'nearest'}), 300);
+  };
+
+  navigator.clipboard.writeText(prompt).then(doSuccess).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = prompt; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { document.execCommand('copy'); } catch(e) {}
+    document.body.removeChild(ta);
+    doSuccess();
+  });
+}
+</script>
+</body>
+</html>
